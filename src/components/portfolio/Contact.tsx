@@ -32,29 +32,31 @@ export function Contact() {
   };
 
   const onSubmit = async (ev: React.FormEvent) => {
-    ev.preventDefault();
-    if (!validate()) return;
-    setLoading(true);
-    try {
-      await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        {
-          from_name: form.name,
-          from_email: form.email,
-          subject: form.subject,
-          message: form.message,
-        },
-        PUBLIC_KEY
-      );
-      toast.success("Message sent!", { description: "Thanks — I'll get back to you shortly." });
-      setForm({ name: "", email: "", subject: "", message: "" });
-    } catch (err: any) {
-      toast.error("Couldn't send message", { description: err?.message ?? "Try again later." });
-    } finally {
-      setLoading(false);
-    }
-  };
+  ev.preventDefault();
+  if (!validate()) return;
+  setLoading(true);
+  try {
+    const params = {
+      from_name: form.name,
+      from_email: form.email,
+      subject: form.subject,
+      message: form.message,
+    };
+
+    // 1. Auto-reply to visitor
+    await emailjs.send(SERVICE_ID, "template_1dmojbg", params, PUBLIC_KEY);
+
+    // 2. Notification to you
+    await emailjs.send(SERVICE_ID, "template_a3btc4v", params, PUBLIC_KEY);
+
+    toast.success("Message sent!", { description: "Thanks — I'll get back to you shortly." });
+    setForm({ name: "", email: "", subject: "", message: "" });
+  } catch (err: any) {
+    toast.error("Couldn't send message", { description: err?.message ?? "Try again later." });
+  } finally {
+    setLoading(false);
+  }
+};
 
   const input =
     "w-full h-12 px-4 rounded-xl bg-secondary/60 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors";
